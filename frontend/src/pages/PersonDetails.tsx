@@ -40,7 +40,7 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
       </div>
       <img className="details-photo" src={person.imageUrl} alt="Face record" />
       {editing ? (
-        <div className="details-edit-grid">
+        <div className="details-edit-grid" data-form-type="other">
           {[fields.slice(0, 5), fields.slice(5)].map((column, columnIndex) => (
             <div className="details-edit-column" key={columnIndex}>
               {column.map(([field, label]) => (
@@ -49,6 +49,8 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                   {field === 'address' ? (
                     <textarea
                       rows={1}
+                      autoComplete="off"
+                      data-form-type="other"
                       value={addressValue(String(draft[field] ?? ''))}
                       ref={(element) => {
                         if (element) {
@@ -80,7 +82,7 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                       }}
                     />
                   ) : (
-                    <input value={String(draft[field] ?? (field === 'statusText' ? draft.status : ''))} onChange={(event) => setField(field, event.target.value)} />
+                    <input autoComplete="off" data-form-type="other" value={String(draft[field] ?? (field === 'statusText' ? draft.status : ''))} onChange={(event) => setField(field, event.target.value)} />
                   )}
                 </label>
               ))}

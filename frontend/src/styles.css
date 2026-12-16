@@ -103,6 +103,14 @@
 body, button, input, textarea, select { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 500; }
 input::selection, textarea::selection { background: #25292f; color: #fff; }
 .details-input-wrap textarea::selection { background: transparent !important; color: #fff !important; }
+.details-input-wrap textarea:-webkit-autofill,
+.details-input-wrap textarea:-webkit-autofill:hover,
+.details-input-wrap textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff !important;
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  box-shadow: 0 0 0 1000px transparent inset !important;
+  background: transparent !important;
+}
 h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 600; }
 .details-fields p, .details-fields span, .details-edit, .details-back { font-weight: 500; }
 .system-log-page .record-date,
