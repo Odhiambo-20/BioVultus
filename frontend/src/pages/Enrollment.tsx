@@ -12,20 +12,31 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
   const [error, setError] = useState('');
   const [form, setForm] = useState({ firstName: '', lastName: '', middleName: '', age: '', gender: '', address: '', idNumber: '', statusText: '', otherOne: '', otherTwo: '' });
   const processedFileRef = useRef<File | null>(null);
+  const previewUrlRef = useRef('');
+
+  const replacePreview = (nextFile: File | null) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = nextFile ? URL.createObjectURL(nextFile) : '';
+    setPreview(previewUrlRef.current);
+  };
 
   useEffect(() => {
     if (initialFile && processedFileRef.current !== initialFile) {
       processedFileRef.current = initialFile;
       setFile(initialFile);
-      setPreview(URL.createObjectURL(initialFile));
+      replacePreview(initialFile);
     }
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = '';
+    };
   }, [initialFile]);
 
   const processFile = async (chosen: File) => {
-    setError(''); setFile(chosen); setPreview(URL.createObjectURL(chosen)); setChecking(true);
+    setError(''); setFile(chosen); replacePreview(chosen); setChecking(true);
     const result = await validateFaceInBrowser(chosen);
     setChecking(false);
-    if (!result.accepted) { setFile(null); setPreview(''); setError(result.message ?? 'Something went wrong. Please upload another file.'); }
+    if (!result.accepted) { setFile(null); replacePreview(null); setError(result.message ?? 'Something went wrong. Please upload another file.'); }
   };
 
   const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -47,7 +58,7 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
   return (
     <section className="page enrollment-page">
       <div className="enrollment-toolbar">
-        <button className="back-button icon-only" aria-label="Go back" onClick={() => void onBack()}>←</button>
+        <button className="back-button icon-only" aria-label="Go back" onClick={() => { console.clear(); void onBack(); }}>←</button>
         <button className="add-button" type="submit" form="person-form">Add</button>
       </div>
       <div className="enrollment-grid">
