@@ -1,6 +1,19 @@
 # BioVultus
 
+[![Backend deployment](https://github.com/Odhiambo-20/BioVultus-backend/actions/workflows/deploy.yml/badge.svg)](https://github.com/Odhiambo-20/BioVultus-backend/actions)
+[![Frontend](https://img.shields.io/badge/frontend-React%20%7C%20TypeScript-3178C6)](./frontend)
+
 BioVultus is a secure biometric enrollment and records-management system for authorized government and institutional use. It combines browser-side face validation with a protected backend for biometric embeddings, encrypted image storage, metadata, audit records, and controlled access.
+
+## Project links
+
+- [Frontend source](./frontend)
+- [Backend source](https://github.com/Odhiambo-20/BioVultus-backend)
+- [Backend deployment workflow](https://github.com/Odhiambo-20/BioVultus-backend/actions)
+- [Backend issues](https://github.com/Odhiambo-20/BioVultus-backend/issues)
+- [Frontend issues](./issues)
+- [Backend API documentation](https://biovultus.wrytte.com/docs)
+- [Production application](https://biovultus.wrytte.com)
 
 ## System overview
 
