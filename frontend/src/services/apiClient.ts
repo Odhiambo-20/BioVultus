@@ -1,0 +1,40 @@
+import type { Person } from '../types';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options?.headers ?? {}) },
+    credentials: 'include',
+  });
+  if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+export const apiClient = {
+  async createPending(file: File, landmarks: { points: number[][] }): Promise<{ pending_id: string }> {
+    const form = new FormData(); form.append('image', file); form.append('landmarks', JSON.stringify(landmarks));
+    const response = await fetch(`${API_BASE_URL}/enrollments/pending`, { method: 'POST', body: form, credentials: 'include' });
+    if (!response.ok) throw new Error(`Pending enrollment failed with status ${response.status}`);
+    return response.json() as Promise<{ pending_id: string }>;
+  },
+  async deletePending(pendingId: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/enrollments/pending/${pendingId}`, { method: 'DELETE', credentials: 'include' });
+    if (!response.ok) throw new Error(`Pending deletion failed with status ${response.status}`);
+  },
+  async listPersons(): Promise<Person[]> {
+    return request<Person[]>('/persons');
+  },
+  async commitEnrollment(payload: FormData): Promise<Person> {
+    const response = await fetch(`${API_BASE_URL}/enrollments`, { method: 'POST', body: payload, credentials: 'include' });
+    if (!response.ok) throw new Error(`Enrollment failed with status ${response.status}`);
+    return response.json() as Promise<Person>;
+  },
+  async commitPerson(file: File, landmarks: number[][], person: Record<string, string>) {
+    const form = new FormData(); form.append('image', file); form.append('landmarks', JSON.stringify({ points: landmarks })); form.append('person_data', JSON.stringify(person));
+    const response = await fetch(`${API_BASE_URL}/enrollments`, { method: 'POST', body: form, credentials: 'include' });
+    if (!response.ok) throw new Error(`Enrollment failed with status ${response.status}`);
+    return response.json() as Promise<{ person_id: string; created_at: string; embedding_dimension: number }>;
+  },
+};
