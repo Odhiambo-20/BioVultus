@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Person } from '../types';
 
 function value(text?: string) {
-  return text?.trim() || '—';
+  return text?.trim() || '';
 }
 
 function displayDate(valueText: string) {

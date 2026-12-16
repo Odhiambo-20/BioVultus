@@ -1,6 +1,6 @@
 import type { Person } from '../types';
 
-function display(value?: string, fallback = '—') {
+function display(value?: string, fallback = '') {
   return value?.trim() || fallback;
 }
 
