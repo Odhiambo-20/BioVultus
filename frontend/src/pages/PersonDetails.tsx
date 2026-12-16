@@ -61,6 +61,12 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                         const target = event.currentTarget;
                         target.setSelectionRange(target.value.length, target.value.length);
                       }}
+                      onMouseDown={(event) => {
+                        const target = event.currentTarget;
+                        event.preventDefault();
+                        target.focus();
+                        target.setSelectionRange(target.value.length, target.value.length);
+                      }}
                       onSelect={(event) => {
                         const target = event.currentTarget;
                         if (target.selectionStart !== target.selectionEnd) {
