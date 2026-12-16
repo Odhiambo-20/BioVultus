@@ -57,6 +57,12 @@ export function SystemLogPage({
                 <div className="record-column record-id-column">
                   <p><span className="record-label">ID Number:</span> {display(person.idNumber)}</p>
                   <p><span className="record-label">Status:</span> <strong className="details-value-blue">{display(person.statusText || person.status)}</strong></p>
+                  {(display(person.otherOne) || display(person.otherTwo)) && (
+                    <>
+                      <p><span className="record-label">Other:</span> {display(person.otherOne)}</p>
+                      {display(person.otherTwo) && <p><span className="record-label">Other:</span> {display(person.otherTwo)}</p>}
+                    </>
+                  )}
                 </div>
 
                 <time className="record-date" dateTime={person.createdAt}>
