@@ -17,7 +17,7 @@ export interface Person {
   imageUrl: string;
   embeddingDimension: number;
   modelVersion: string;
-  status: EnrollmentStatus;
+  status: string;
   createdAt: string;
 }
 

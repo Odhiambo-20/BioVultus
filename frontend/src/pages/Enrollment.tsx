@@ -50,7 +50,7 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
     if (!file || !preview) { setError('Please upload a face image first.'); return; }
     const person: Person = {
       id: crypto.randomUUID(), ...form, imageUrl: preview, embeddingDimension: 512,
-      modelVersion: 'adaface-ir101-webface12m', status: 'active', createdAt: new Date().toISOString(),
+      modelVersion: 'adaface-ir101-webface12m', status: form.statusText, createdAt: new Date().toISOString(),
     };
     onComplete(person);
   };
