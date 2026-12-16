@@ -66,8 +66,8 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
           <p><span>Age:</span> {value(person.age)}</p>
           <p><span>Address:</span> {value(person.address)}</p>
           <p><span>ID Number:</span> {value(person.idNumber)}</p>
-          <p><span>Status:</span> {value(person.statusText || person.status)}</p>
-          <p><span>Date:</span> {displayDate(person.createdAt)}</p>
+          <p><span>Status:</span> <strong className="details-value-blue">{value(person.statusText || person.status)}</strong></p>
+          <p><span>Date:</span> <strong className="details-value-blue">{displayDate(person.createdAt)}</strong></p>
         </div>
       )}
     </section>
