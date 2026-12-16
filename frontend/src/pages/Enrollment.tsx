@@ -3,6 +3,15 @@ import { Field } from '../components/Field';
 import { validateFaceInBrowser } from '../face/retinaface';
 import type { Person } from '../types';
 
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read image.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 interface Props { initialFile?: File | null; pendingId?: string | null; onBack: () => void | Promise<void>; onComplete: (person: Person) => void | Promise<void>; }
 
 export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: Props) {
@@ -45,11 +54,12 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
     await processFile(chosen);
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!file || !preview) { setError('Please upload a face image first.'); return; }
+    const imageUrl = await fileToDataUrl(file);
     const person: Person = {
-      id: crypto.randomUUID(), ...form, imageUrl: preview, embeddingDimension: 512,
+      id: crypto.randomUUID(), ...form, imageUrl, embeddingDimension: 512,
       modelVersion: 'adaface-ir101-webface12m', status: form.statusText, createdAt: new Date().toISOString(),
     };
     onComplete(person);
