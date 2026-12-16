@@ -8,10 +8,8 @@ function value(text?: string) {
 function addressValue(text?: string) {
   const current = value(text);
   const normalized = current.replace(/\s+/g, ' ').trim();
-  if (normalized.length % 2 === 0) {
-    const half = normalized.slice(0, normalized.length / 2).trim();
-    if (half && `${half} ${half}` === normalized) return half;
-  }
+  const repeated = normalized.match(/^(.+?)\s+\1$/);
+  if (repeated?.[1]) return repeated[1].trim();
   return current;
 }
 
