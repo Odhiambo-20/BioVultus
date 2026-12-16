@@ -11,8 +11,13 @@ function value(text?: string) {
 function dedupeAddress(text?: string) {
   const current = value(text);
   const normalized = current.replace(/\s+/g, ' ').trim();
-  const repeated = normalized.match(/^(.+?)\s+\1$/);
-  return repeated?.[1] ? repeated[1].trim() : current;
+  const words = normalized.split(' ');
+  for (let split = 1; split <= Math.floor(words.length / 2); split += 1) {
+    const first = words.slice(0, split).join(' ');
+    const second = words.slice(split).join(' ');
+    if (first === second) return first;
+  }
+  return current;
 }
 
 function displayDate(valueText: string) {
