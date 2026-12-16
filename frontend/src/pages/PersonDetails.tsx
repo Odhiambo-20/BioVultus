@@ -7,9 +7,10 @@ function value(text?: string) {
 
 function addressValue(text?: string) {
   const current = value(text);
-  if (current.length % 2 === 0) {
-    const half = current.slice(0, current.length / 2).trim();
-    if (half && `${half}${half}` === current.replace(/\s+/g, ' ').trim()) return half;
+  const normalized = current.replace(/\s+/g, ' ').trim();
+  if (normalized.length % 2 === 0) {
+    const half = normalized.slice(0, normalized.length / 2).trim();
+    if (half && `${half} ${half}` === normalized) return half;
   }
   return current;
 }
