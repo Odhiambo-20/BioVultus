@@ -24,9 +24,7 @@ export function SystemLogPage({
 }) {
   return (
     <section className="page system-log-page log-page">
-      {persons.length === 0 ? (
-        <div className="empty-state">No records have been added yet.</div>
-      ) : (
+      {persons.length > 0 ? (
         <div className="record-list">
           {persons.map((person) => {
             const fullName = [person.firstName, person.middleName, person.lastName]
@@ -68,7 +66,7 @@ export function SystemLogPage({
             );
           })}
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
