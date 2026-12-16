@@ -28,6 +28,10 @@ export default function App() {
 
   const navigate = (nextRoute: Route) => {
     setSelectedPerson(null);
+    if (nextRoute === 'home') {
+      setUploadLoading(false);
+      setUploadError('');
+    }
     setRoute(nextRoute);
   };
 
