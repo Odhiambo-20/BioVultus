@@ -43,7 +43,8 @@ export default function App() {
 
   const updatePerson = (updated: Person) => {
     setPersons((current) => current.map((person) => person.id === updated.id ? updated : person));
-    setSelectedPerson(updated);
+    setSelectedPerson(null);
+    setRoute('system-log');
   };
 
   const page = useMemo(() => {
