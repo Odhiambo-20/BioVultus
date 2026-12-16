@@ -6,7 +6,7 @@ import { SystemLogPage } from './pages/SystemLog';
 import { PersonDetailsPage } from './pages/PersonDetails';
 import { SettingsPage } from './pages/Settings';
 import { SearchPage } from './pages/Search';
-import { preloadRetinaFace, validateFaceInBrowser } from './face/retinaface';
+import { validateFaceInBrowser } from './face/retinaface';
 import { apiClient } from './services/apiClient';
 import type { Person, Route } from './types';
 
@@ -24,7 +24,6 @@ export default function App() {
 
   useEffect(() => {
     document.title = 'BioVultus';
-    preloadRetinaFace();
   }, []);
 
   const navigate = (nextRoute: Route) => {

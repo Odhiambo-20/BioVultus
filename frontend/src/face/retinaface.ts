@@ -1,4 +1,4 @@
-import * as ort from 'onnxruntime-web';
+import * as ort from 'onnxruntime-web/wasm';
 import type { FaceCheckResult } from '../types';
 
 const MODEL_URL = '/models/retinaface_mv2.onnx';
@@ -9,42 +9,26 @@ type Detection = { score: number; box: [number, number, number, number]; landmar
 let sessionPromise: Promise<ort.InferenceSession> | undefined;
 let inferenceQueue: Promise<unknown> = Promise.resolve();
 
-async function selectExecutionProviders(): Promise<{ providers: string[]; label: string }> {
-  const gpu = (globalThis as { navigator?: { gpu?: { requestAdapter?: () => Promise<unknown> } } }).navigator?.gpu;
-  if (gpu?.requestAdapter) {
-    try {
-      const adapter = await gpu.requestAdapter();
-      if (adapter) return { providers: ['webgpu'], label: 'webgpu' };
-    } catch (error) {
-      console.warn('[RetinaFace] WebGPU adapter check failed; using WASM', error);
-    }
-  }
-  return { providers: ['wasm'], label: 'wasm' };
-}
-
 function getSession() {
   if (!sessionPromise) {
     sessionPromise = (async () => {
       const started = performance.now();
-      const selected = await selectExecutionProviders();
-      if (selected.label === 'wasm') {
-        // Keep the runtime stable with the current Vite bundle. ORT's WASM
-        // pthread worker evaluates browser-only `document` code in production.
-        ort.env.wasm.numThreads = 1;
-        ort.env.wasm.proxy = false;
-        ort.env.wasm.simd = true;
-      }
+      // Use the deterministic CPU/WASM runtime in production. WebGPU probing
+      // adds startup work and is not reliable across the supported devices.
+      ort.env.wasm.numThreads = 1;
+      ort.env.wasm.proxy = false;
+      ort.env.wasm.simd = true;
       console.info('[RetinaFace] Initializing inference session', {
         model: MODEL_URL,
-        executionProvider: selected.label,
-        wasmThreads: selected.label === 'wasm' ? ort.env.wasm.numThreads : undefined,
+        executionProvider: 'wasm',
+        wasmThreads: ort.env.wasm.numThreads,
       });
       const session = await ort.InferenceSession.create(MODEL_URL, {
-        executionProviders: selected.providers,
-        graphOptimizationLevel: 'all',
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'basic',
       });
       console.info('[RetinaFace] Inference session ready', {
-        provider: selected.label,
+        provider: 'wasm',
         elapsedMs: Number((performance.now() - started).toFixed(1)),
         input: session.inputNames,
         outputs: session.outputNames,
