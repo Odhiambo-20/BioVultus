@@ -78,9 +78,17 @@
 .details-edit-column { display: flex; flex-direction: column; gap: 34px; min-width: 0; }
 .details-input-wrap { display: flex; align-items: center; min-height: 58px; padding: 0 30px; border-radius: 32px; background: #25292f; color: #dfe3e8; font-size: 21px; }
 .details-input-wrap span { flex: 0 0 auto; color: #c5c9cf; }
-.details-input-wrap input { min-width: 0; flex: 1; border: 0; outline: 0; padding: 0 0 0 8px; background: transparent !important; background-color: transparent !important; color: #fff; font: inherit; appearance: none; -webkit-appearance: none; box-shadow: none !important; -webkit-box-shadow: none !important; user-select: none; }
+.details-input-wrap input { min-width: 0; flex: 1; border: 0; outline: 0; padding: 0 0 0 8px; background: transparent !important; background-color: transparent !important; color: #fff; font: inherit; appearance: none; -webkit-appearance: none; box-shadow: none !important; -webkit-box-shadow: none !important; user-select: none; color-scheme: dark; }
+.details-input-wrap input:-webkit-autofill,
+.details-input-wrap input:-webkit-autofill:hover,
+.details-input-wrap input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff !important;
+  -webkit-box-shadow: 0 0 0 1000px #25292f inset !important;
+  box-shadow: 0 0 0 1000px #25292f inset !important;
+  caret-color: #fff;
+}
 .details-input-wrap.address-field { align-items: center; min-height: 58px; }
-.details-input-wrap textarea { min-width: 0; flex: 1; width: 0; height: 28px; min-height: 28px; border: 0; outline: 0; padding: 0 0 0 8px; background: transparent !important; background-color: transparent !important; color: #fff; font: inherit; line-height: 1.35; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; appearance: none; -webkit-appearance: none; box-shadow: none !important; -webkit-box-shadow: none !important; user-select: none; }
+.details-input-wrap textarea { min-width: 0; flex: 1; width: 0; height: 28px; min-height: 28px; border: 0; outline: 0; padding: 0 0 0 8px; background: transparent !important; background-color: transparent !important; color: #fff; font: inherit; line-height: 1.35; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; appearance: none; -webkit-appearance: none; box-shadow: none !important; -webkit-box-shadow: none !important; user-select: none; color-scheme: dark; }
 @media (max-width: 600px) {
   .details-photo { margin-bottom: 34px; }
   .details-fields p { font-size: 20px; }
