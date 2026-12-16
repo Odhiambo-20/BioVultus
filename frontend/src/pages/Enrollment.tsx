@@ -56,6 +56,11 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const hasFieldValue = Object.values(form).some((field) => field.trim().length > 0);
+    if (!hasFieldValue) {
+      setError('Enter at least one value before adding the record.');
+      return;
+    }
     if (!file || !preview) { setError('Please upload a face image first.'); return; }
     const imageUrl = await fileToDataUrl(file);
     const person: Person = {
