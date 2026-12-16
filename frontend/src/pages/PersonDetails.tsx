@@ -57,6 +57,16 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                         }
                       }}
                       onChange={(event) => setField(field, event.target.value)}
+                      onFocus={(event) => {
+                        const target = event.currentTarget;
+                        target.setSelectionRange(target.value.length, target.value.length);
+                      }}
+                      onSelect={(event) => {
+                        const target = event.currentTarget;
+                        if (target.selectionStart !== target.selectionEnd) {
+                          target.setSelectionRange(target.selectionEnd, target.selectionEnd);
+                        }
+                      }}
                       onInput={(event) => {
                         const target = event.currentTarget;
                         target.style.height = 'auto';
