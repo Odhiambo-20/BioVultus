@@ -98,6 +98,12 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
           <p><span>Address:</span> {dedupeAddress(person.address)}</p>
           <p><span>ID Number:</span> {value(person.idNumber)}</p>
           <p><span>Status:</span> <strong className="details-value-blue">{value(person.statusText || person.status)}</strong></p>
+          {(value(person.otherOne) || value(person.otherTwo)) && (
+            <>
+              <p><span>Other:</span> {value(person.otherOne)}</p>
+              {value(person.otherTwo) && <p><span>Other:</span> {value(person.otherTwo)}</p>}
+            </>
+          )}
           <p><span>Date:</span> <strong className="details-value-blue">{displayDate(person.createdAt)}</strong></p>
         </div>
       )}
