@@ -5,6 +5,15 @@ function value(text?: string) {
   return text?.trim() || '';
 }
 
+function addressValue(text?: string) {
+  const current = value(text);
+  if (current.length % 2 === 0) {
+    const half = current.slice(0, current.length / 2).trim();
+    if (half && `${half}${half}` === current.replace(/\s+/g, ' ').trim()) return half;
+  }
+  return current;
+}
+
 function displayDate(valueText: string) {
   const date = new Date(valueText);
   if (Number.isNaN(date.getTime())) return valueText;
@@ -41,7 +50,7 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                   {field === 'address' ? (
                     <textarea
                       rows={2}
-                      value={String(draft[field] ?? '')}
+                      value={addressValue(String(draft[field] ?? ''))}
                       onChange={(event) => setField(field, event.target.value)}
                       onInput={(event) => {
                         const target = event.currentTarget;

@@ -92,6 +92,7 @@
 
 /* Typography: Inter Medium for UI, Inter Semi Bold for main titles. */
 body, button, input, textarea, select { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 500; }
+input::selection, textarea::selection { background: transparent; color: inherit; }
 h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 600; }
 .details-fields p, .details-fields span, .details-edit, .details-back { font-weight: 500; }
 .system-log-page .record-date,
