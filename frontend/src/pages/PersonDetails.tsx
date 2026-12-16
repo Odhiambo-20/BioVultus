@@ -48,8 +48,14 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                   <span>{label}:</span>
                   {field === 'address' ? (
                     <textarea
-                      rows={2}
+                      rows={1}
                       value={addressValue(String(draft[field] ?? ''))}
+                      ref={(element) => {
+                        if (element) {
+                          element.style.height = 'auto';
+                          element.style.height = `${element.scrollHeight}px`;
+                        }
+                      }}
                       onChange={(event) => setField(field, event.target.value)}
                       onInput={(event) => {
                         const target = event.currentTarget;
