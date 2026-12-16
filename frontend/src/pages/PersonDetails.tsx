@@ -42,7 +42,7 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
       <div className="details-toolbar">
         <button className="details-back" onClick={onBack} aria-label="Back to System Log">←</button>
         <button className="details-edit" type="button" onClick={() => {
-          if (editing) { onSave(draft); setEditing(false); }
+          if (editing) { onSave({ ...draft, address: dedupeAddress(draft.address) }); setEditing(false); }
           else { setDraft({ ...person, address: dedupeAddress(person.address) }); setEditing(true); }
         }}>{editing ? 'Save' : 'Edit'}</button>
       </div>
@@ -90,7 +90,7 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
           <p><span>Middle name:</span> {value(person.middleName)}</p>
           <p><span>Gender:</span> {value(person.gender)}</p>
           <p><span>Age:</span> {value(person.age)}</p>
-          <p><span>Address:</span> {value(person.address)}</p>
+          <p><span>Address:</span> {dedupeAddress(person.address)}</p>
           <p><span>ID Number:</span> {value(person.idNumber)}</p>
           <p><span>Status:</span> <strong className="details-value-blue">{value(person.statusText || person.status)}</strong></p>
           <p><span>Date:</span> <strong className="details-value-blue">{displayDate(person.createdAt)}</strong></p>
