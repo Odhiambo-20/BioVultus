@@ -5,18 +5,26 @@ function value(text?: string) {
   return text?.trim() || '';
 }
 
-function addressValue(text?: string) {
+// Collapses an address that was accidentally duplicated ("X X" -> "X").
+// Applied once when entering edit mode, not on every keystroke, so it
+// never eats text while the user is typing.
+function dedupeAddress(text?: string) {
   const current = value(text);
   const normalized = current.replace(/\s+/g, ' ').trim();
   const repeated = normalized.match(/^(.+?)\s+\1$/);
-  if (repeated?.[1]) return repeated[1].trim();
-  return current;
+  return repeated?.[1] ? repeated[1].trim() : current;
 }
 
 function displayDate(valueText: string) {
   const date = new Date(valueText);
   if (Number.isNaN(date.getTime())) return valueText;
   return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+}
+
+function autoGrow(element: HTMLTextAreaElement | null) {
+  if (!element) return;
+  element.style.height = 'auto';
+  element.style.height = `${element.scrollHeight}px`;
 }
 
 export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; onBack: () => void; onSave: (person: Person) => void }) {
@@ -35,7 +43,7 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
         <button className="details-back" onClick={onBack} aria-label="Back to System Log">←</button>
         <button className="details-edit" type="button" onClick={() => {
           if (editing) { onSave(draft); setEditing(false); }
-          else { setDraft(person); setEditing(true); }
+          else { setDraft({ ...person, address: dedupeAddress(person.address) }); setEditing(true); }
         }}>{editing ? 'Save' : 'Edit'}</button>
       </div>
       <img className="details-photo" src={person.imageUrl} alt="Face record" />
@@ -49,40 +57,26 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
                   {field === 'address' ? (
                     <textarea
                       rows={1}
+                      name="record-location"
                       autoComplete="off"
                       data-form-type="other"
-                      value={addressValue(String(draft[field] ?? ''))}
-                      ref={(element) => {
-                        if (element) {
-                          element.style.height = 'auto';
-                          element.style.height = `${element.scrollHeight}px`;
-                        }
-                      }}
+                      data-1p-ignore
+                      data-lpignore="true"
+                      value={String(draft[field] ?? '')}
+                      ref={autoGrow}
                       onChange={(event) => setField(field, event.target.value)}
-                      onFocus={(event) => {
-                        const target = event.currentTarget;
-                        target.setSelectionRange(target.value.length, target.value.length);
-                      }}
-                      onMouseDown={(event) => {
-                        const target = event.currentTarget;
-                        event.preventDefault();
-                        target.focus();
-                        target.setSelectionRange(target.value.length, target.value.length);
-                      }}
-                      onSelect={(event) => {
-                        const target = event.currentTarget;
-                        if (target.selectionStart !== target.selectionEnd) {
-                          target.setSelectionRange(target.selectionEnd, target.selectionEnd);
-                        }
-                      }}
-                      onInput={(event) => {
-                        const target = event.currentTarget;
-                        target.style.height = 'auto';
-                        target.style.height = `${target.scrollHeight}px`;
-                      }}
+                      onInput={(event) => autoGrow(event.currentTarget)}
                     />
                   ) : (
-                    <input autoComplete="off" data-form-type="other" value={String(draft[field] ?? (field === 'statusText' ? draft.status : ''))} onChange={(event) => setField(field, event.target.value)} />
+                    <input
+                      name={`record-${String(field)}`}
+                      autoComplete="off"
+                      data-form-type="other"
+                      data-1p-ignore
+                      data-lpignore="true"
+                      value={String(draft[field] ?? (field === 'statusText' ? draft.status : ''))}
+                      onChange={(event) => setField(field, event.target.value)}
+                    />
                   )}
                 </label>
               ))}
