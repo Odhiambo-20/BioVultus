@@ -72,6 +72,11 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
         <button className="add-button" type="submit" form="person-form">Add</button>
       </div>
       <div className="enrollment-grid">
+        {preview && (
+          <div className="enrollment-preview" aria-label="Selected face image">
+            <img src={preview} alt="Selected face" />
+          </div>
+        )}
         <form id="person-form" className="details-form" onSubmit={submit}>
           {checking && <p className="status-message">Checking face…</p>}
           {error && <p className="error-message" role="alert">{error}</p>}
