@@ -30,6 +30,12 @@ export const apiClient = {
     });
     if (!response.ok) throw new Error(`Person deletion failed with status ${response.status}`);
   },
+  async updatePerson(personId: string, person: Record<string, string>): Promise<Person> {
+    return request<Person>(`/persons/${encodeURIComponent(personId)}`, {
+      method: 'PUT',
+      body: JSON.stringify(person),
+    });
+  },
   async listPersons(): Promise<Person[]> {
     const records = await request<Array<Record<string, unknown>>>('/persons');
     return records.map((record) => ({

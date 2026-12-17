@@ -32,11 +32,13 @@ function autoGrow(element: HTMLTextAreaElement | null) {
   element.style.height = `${element.scrollHeight}px`;
 }
 
-export function PersonDetailsPage({ person, onBack, onSave, onDelete }: { person: Person; onBack: () => void; onSave: (person: Person) => void; onDelete: () => Promise<void> }) {
+export function PersonDetailsPage({ person, onBack, onSave, onDelete }: { person: Person; onBack: () => void; onSave: (person: Person) => Promise<void>; onDelete: () => Promise<void> }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(person);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
   const setField = (field: keyof Person, valueText: string) => setDraft((current) => ({ ...current, [field]: valueText }));
   const fields: Array<[keyof Person, string]> = [
     ['firstName', 'First name'], ['lastName', 'Last name'], ['middleName', 'Middle name'],
@@ -48,14 +50,20 @@ export function PersonDetailsPage({ person, onBack, onSave, onDelete }: { person
     <section className="page details-page">
       <div className="details-toolbar">
         <button className="details-back" onClick={onBack} aria-label="Back to System Log">←</button>
-        <button className="details-edit" type="button" onClick={() => {
-          if (editing) { onSave({ ...draft, address: dedupeAddress(draft.address) }); setEditing(false); }
+        <button className="details-edit" type="button" disabled={saving} onClick={async () => {
+          if (editing) {
+            setSaving(true); setSaveError('');
+            try { await onSave({ ...draft, address: dedupeAddress(draft.address) }); setEditing(false); }
+            catch (error) { setSaveError(error instanceof Error ? error.message : 'Unable to save this person.'); }
+            finally { setSaving(false); }
+          }
           else { setDraft({ ...person, address: dedupeAddress(person.address) }); setEditing(true); }
-        }}>{editing ? 'Save' : 'Edit'}</button>
+        }}>{saving ? 'Saving…' : editing ? 'Save' : 'Edit'}</button>
       </div>
       <img className="details-photo" src={person.imageUrl} alt="Face record" />
       {editing ? (
         <div className="details-edit-grid" data-form-type="other">
+          {saveError && <p className="details-action-error" role="alert">{saveError}</p>}
           {[fields.slice(0, 5), fields.slice(5)].map((column, columnIndex) => (
             <div className="details-edit-column" key={columnIndex}>
               {column.map(([field, label]) => (

@@ -59,7 +59,13 @@ export default function App() {
     setRoute('system-log');
   };
 
-  const updatePerson = (updated: Person) => {
+  const updatePerson = async (updated: Person) => {
+    await apiClient.updatePerson(updated.id, {
+      firstName: updated.firstName ?? '', lastName: updated.lastName ?? '', middleName: updated.middleName ?? '',
+      age: updated.age ?? '', gender: updated.gender ?? '', address: updated.address ?? '',
+      idNumber: updated.idNumber ?? '', status: updated.statusText ?? updated.status ?? '',
+      otherOne: updated.otherOne ?? '', otherTwo: updated.otherTwo ?? '',
+    });
     setPersons((current) => current.map((person) => person.id === updated.id ? updated : person));
     setSelectedPerson(null);
     setRoute('system-log');
