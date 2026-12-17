@@ -26,6 +26,24 @@ export default function App() {
     document.title = 'BioVultus';
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    apiClient.listPersons()
+      .then((storedPersons) => {
+        if (!cancelled) setPersons(storedPersons);
+      })
+      .catch((error) => {
+        // Keep the current in-memory records visible if the API is temporarily
+        // unavailable; a refresh must not make persisted records disappear.
+        console.error('Unable to load persons from the server.', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const navigate = (nextRoute: Route) => {
     setSelectedPerson(null);
     if (nextRoute === 'home') {
