@@ -31,7 +31,25 @@ export const apiClient = {
     if (!response.ok) throw new Error(`Person deletion failed with status ${response.status}`);
   },
   async listPersons(): Promise<Person[]> {
-    return request<Person[]>('/persons');
+    const records = await request<Array<Record<string, unknown>>>('/persons');
+    return records.map((record) => ({
+      id: String(record.person_id ?? record.id ?? ''),
+      firstName: String(record.first_name ?? record.firstName ?? ''),
+      lastName: String(record.last_name ?? record.lastName ?? ''),
+      middleName: String(record.middle_name ?? record.middleName ?? ''),
+      age: String(record.age ?? ''),
+      gender: String(record.gender ?? ''),
+      address: String(record.address ?? ''),
+      idNumber: String(record.id_number ?? record.idNumber ?? ''),
+      statusText: String(record.status ?? record.statusText ?? ''),
+      otherOne: String(record.other_one ?? record.otherOne ?? ''),
+      otherTwo: String(record.other_two ?? record.otherTwo ?? ''),
+      imageUrl: String(record.image_url ?? record.imageUrl ?? ''),
+      embeddingDimension: Number(record.embedding_dimension ?? 512),
+      modelVersion: String(record.model_version ?? ''),
+      status: String(record.status ?? ''),
+      createdAt: String(record.created_at ?? record.createdAt ?? ''),
+    }));
   },
   async commitEnrollment(payload: FormData): Promise<Person> {
     const response = await fetch(`${API_BASE_URL}/enrollments`, { method: 'POST', body: payload, credentials: 'include' });
