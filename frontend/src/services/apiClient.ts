@@ -2,6 +2,14 @@ import type { Person } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
+function resolveImageUrl(value: unknown): string {
+  const imageUrl = String(value ?? '');
+  if (!imageUrl) return '';
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+  const origin = API_BASE_URL.replace(/\/api\/?$/, '');
+  return `${origin}${imageUrl.startsWith('/') ? imageUrl : `/${imageUrl}`}`;
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
@@ -50,7 +58,7 @@ export const apiClient = {
       statusText: String(record.status ?? record.statusText ?? ''),
       otherOne: String(record.other_one ?? record.otherOne ?? ''),
       otherTwo: String(record.other_two ?? record.otherTwo ?? ''),
-      imageUrl: String(record.image_url ?? record.imageUrl ?? ''),
+      imageUrl: resolveImageUrl(record.image_url ?? record.imageUrl),
       embeddingDimension: Number(record.embedding_dimension ?? 512),
       modelVersion: String(record.model_version ?? ''),
       status: String(record.status ?? ''),

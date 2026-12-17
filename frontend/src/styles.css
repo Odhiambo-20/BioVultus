@@ -5,6 +5,21 @@
 .nav-item { width: 250px; min-width: 250px; }
 .top-nav { justify-content: flex-start; transform: none; }
 
+/* Keep the brand fixed while the System Log grows and scrolls. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  align-self: flex-start;
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    position: static;
+    height: 76px;
+  }
+}
+
 /* System Log reference layout: details are shown directly on the page, with
    one flat row per record rather than a card summary. */
 .top-nav { margin-bottom: 3.5rem; }
