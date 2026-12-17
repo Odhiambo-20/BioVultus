@@ -87,21 +87,25 @@ export function PersonDetailsPage({ person, onBack, onSave, onDelete }: { person
                   )}
                 </label>
               ))}
+              {columnIndex === 1 && (
+                <>
+                  <button className="details-delete" type="button" disabled={deleting} onClick={async () => {
+                    setDeleting(true);
+                    setDeleteError('');
+                    try {
+                      await onDelete();
+                    } catch (error) {
+                      console.error(error);
+                      setDeleteError(error instanceof Error ? error.message : 'Unable to delete this person.');
+                    } finally {
+                      setDeleting(false);
+                    }
+                  }}>{deleting ? 'Deleting…' : 'Delete Data'}</button>
+                  {deleteError && <p className="details-action-error" role="alert">{deleteError}</p>}
+                </>
+              )}
             </div>
           ))}
-          <button className="details-delete" type="button" disabled={deleting} onClick={async () => {
-            setDeleting(true);
-            setDeleteError('');
-            try {
-              await onDelete();
-            } catch (error) {
-              console.error(error);
-              setDeleteError(error instanceof Error ? error.message : 'Unable to delete this person.');
-            } finally {
-              setDeleting(false);
-            }
-          }}>{deleting ? 'Deleting…' : 'Delete Data'}</button>
-          {deleteError && <p className="details-action-error" role="alert">{deleteError}</p>}
         </div>
       ) : (
         <div className="details-fields">
