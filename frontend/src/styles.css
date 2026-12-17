@@ -95,8 +95,8 @@
   display: block; width: 144px; height: 180px; object-fit: cover;
   margin: -6px auto 54px;
 }
-.details-fields { width: min(900px, 100%); margin: 0 auto; }
-.details-fields p { margin: 0 0 8px; color: #f4f6f8; font-size: 26px; line-height: 1.18; }
+.details-fields { width: max-content; max-width: 100%; margin: 0 auto; }
+.details-fields p { margin: 0 0 8px; color: #f4f6f8; font-size: 16px; line-height: 1.18; }
 .details-fields span { color: #4b9ff2; }
 .details-edit-grid { width: min(1100px, 100%); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 88px; align-items: start; }
 .details-edit-column { display: flex; flex-direction: column; gap: 34px; min-width: 0; }
