@@ -23,6 +23,13 @@ export const apiClient = {
     const response = await fetch(`${API_BASE_URL}/enrollments/pending/${pendingId}`, { method: 'DELETE', credentials: 'include' });
     if (!response.ok) throw new Error(`Pending deletion failed with status ${response.status}`);
   },
+  async deletePerson(personId: string): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/persons/${encodeURIComponent(personId)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!response.ok) throw new Error(`Person deletion failed with status ${response.status}`);
+  },
   async listPersons(): Promise<Person[]> {
     return request<Person[]>('/persons');
   },

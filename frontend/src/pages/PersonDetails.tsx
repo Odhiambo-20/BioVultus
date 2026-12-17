@@ -32,9 +32,11 @@ function autoGrow(element: HTMLTextAreaElement | null) {
   element.style.height = `${element.scrollHeight}px`;
 }
 
-export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; onBack: () => void; onSave: (person: Person) => void }) {
+export function PersonDetailsPage({ person, onBack, onSave, onDelete }: { person: Person; onBack: () => void; onSave: (person: Person) => void; onDelete: () => Promise<void> }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(person);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const setField = (field: keyof Person, valueText: string) => setDraft((current) => ({ ...current, [field]: valueText }));
   const fields: Array<[keyof Person, string]> = [
     ['firstName', 'First name'], ['lastName', 'Last name'], ['middleName', 'Middle name'],
@@ -87,6 +89,19 @@ export function PersonDetailsPage({ person, onBack, onSave }: { person: Person; 
               ))}
             </div>
           ))}
+          <button className="details-delete" type="button" disabled={deleting} onClick={async () => {
+            setDeleting(true);
+            setDeleteError('');
+            try {
+              await onDelete();
+            } catch (error) {
+              console.error(error);
+              setDeleteError(error instanceof Error ? error.message : 'Unable to delete this person.');
+            } finally {
+              setDeleting(false);
+            }
+          }}>{deleting ? 'Deleting…' : 'Delete Data'}</button>
+          {deleteError && <p className="details-action-error" role="alert">{deleteError}</p>}
         </div>
       ) : (
         <div className="details-fields">

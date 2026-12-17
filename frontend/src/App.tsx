@@ -47,6 +47,13 @@ export default function App() {
     setRoute('system-log');
   };
 
+  const deletePerson = async (personId: string) => {
+    await apiClient.deletePerson(personId);
+    setPersons((current) => current.filter((person) => person.id !== personId));
+    setSelectedPerson(null);
+    setRoute('system-log');
+  };
+
   const page = useMemo(() => {
     if (route === 'enrollment') {
       return <EnrollmentPage initialFile={selectedFile} pendingId={pendingId} onBack={async () => { if (pendingId) await apiClient.deletePending(pendingId); setPendingId(null); setSelectedFile(null); setSelectedLandmarks(null); setUploadLoading(false); navigate('home'); }} onComplete={async (person) => {
@@ -93,7 +100,7 @@ export default function App() {
       );
     }
     if (route === 'person-details' && selectedPerson) {
-      return <PersonDetailsPage person={selectedPerson} onBack={() => navigate('system-log')} onSave={updatePerson} />;
+  return <PersonDetailsPage person={selectedPerson} onBack={() => navigate('system-log')} onSave={updatePerson} onDelete={() => deletePerson(selectedPerson.id)} />;
     }
     if (route === 'settings') return <SettingsPage />;
     if (route === 'search') return <SearchPage />;
