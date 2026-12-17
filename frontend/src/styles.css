@@ -3,6 +3,7 @@
 .nav-item { white-space: nowrap; }
 .nav-item { width: max-content; min-width: 136px; }
 .nav-item { width: 250px; min-width: 250px; }
+.top-nav { justify-content: flex-start; transform: none; }
 
 /* System Log reference layout: details are shown directly on the page, with
    one flat row per record rather than a card summary. */
@@ -25,6 +26,7 @@
   background: transparent;
   text-align: left;
 }
+
 .system-log-page .record-row:hover,
 .log-page .record-row:hover { background: transparent; }
 .system-log-page .record-thumbnail,
@@ -239,6 +241,20 @@ h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weig
   }
 }
 
+/* Keep back arrows large and consistent on every page that uses one. */
+.back-button.icon-only,
+.details-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  font-size: 76px;
+  line-height: 1;
+  font-weight: 600;
+  padding: 0;
+}
+
 @media (max-width: 600px) {
   .system-log-page .record-row,
   .log-page .record-row {
@@ -270,6 +286,20 @@ h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weig
     right: 0;
   }
 }
+
+/* Keep back arrows large and consistent on every page that uses one. */
+.back-button.icon-only,
+.details-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  font-size: 76px;
+  line-height: 1;
+  font-weight: 600;
+  padding: 0;
+}
 .upload-data-button { width: 550px; }
 .upload-error { color: #ff8d8d; margin: 0 0 18px; }
 .simple-page { padding-top: 20px; }
@@ -299,7 +329,7 @@ h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weig
 }
 .enrollment-actions { display: flex; justify-content: flex-end; margin-bottom: 28px; }
 .add-button { min-width: 116px; height: 58px; border: 0; border-radius: 32px; background: #4b9ff2; color: #fff; font: inherit; font-size: 20px; cursor: pointer; }
-.back-button.icon-only { font-size: 42px; line-height: 1; padding: 0; }
+.back-button.icon-only { font-size: 76px; line-height: .9; padding: 0; }
 .details-value-blue { color: #3b9cf4; font-weight: 500; }
 @media(max-width:600px){.field-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
 
@@ -477,7 +507,7 @@ h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weig
 }
 .enrollment-actions { display: flex; justify-content: flex-end; margin-bottom: 28px; }
 .add-button { min-width: 116px; height: 58px; border: 0; border-radius: 32px; background: #4b9ff2; color: #fff; font: inherit; font-size: 20px; cursor: pointer; }
-.back-button.icon-only { font-size: 42px; line-height: 1; padding: 0; }
+.back-button.icon-only { font-size: 76px; line-height: .9; padding: 0; }
 .details-value-blue { color: #3b9cf4; font-weight: 500; }
 @media(max-width:600px){.field-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
 

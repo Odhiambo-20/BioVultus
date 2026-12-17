@@ -3,7 +3,11 @@ import type { FaceCheckResult } from '../types';
 
 const MODEL_URL = '/models/retinaface_mv2.onnx';
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
-const SCORE_THRESHOLD = 0.6;
+const RETINA_FACE_INPUT_WIDTH = 640;
+const RETINA_FACE_INPUT_HEIGHT = 640;
+const RETINA_FACE_INPUT_CHANNELS = 3;
+// Enrollment is a high-confidence single-face workflow, not a crowd detector.
+const SCORE_THRESHOLD = 0.85;
 const NMS_THRESHOLD = 0.4;
 type Detection = { score: number; box: [number, number, number, number]; landmarks: number[] };
 let sessionPromise: Promise<ort.InferenceSession> | undefined;
@@ -54,17 +58,34 @@ async function loadImage(file: File) {
   finally { URL.revokeObjectURL(url); }
 }
 
-function preprocess(image: HTMLImageElement, width: number, height: number) {
+type PreprocessResult = { data: Float32Array; scale: number; padX: number; padY: number };
+
+function preprocess(image: HTMLImageElement): PreprocessResult {
+  const width = RETINA_FACE_INPUT_WIDTH;
+  const height = RETINA_FACE_INPUT_HEIGHT;
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) throw new Error('Canvas is unavailable.');
-  context.drawImage(image, 0, 0, width, height); const pixels = context.getImageData(0, 0, width, height).data;
+  // Preserve the source aspect ratio and pad with the model's mean color.
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  const padX = (width - drawnWidth) / 2;
+  const padY = (height - drawnHeight) / 2;
+  context.fillStyle = 'rgb(123, 117, 104)';
+  context.fillRect(0, 0, width, height);
+  context.drawImage(image, padX, padY, drawnWidth, drawnHeight);
+  const pixels = context.getImageData(0, 0, width, height).data;
   const result = new Float32Array(3 * width * height);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const source = (y * width + x) * 4; const target = y * width + x;
     result[target] = pixels[source + 2] - 104; result[width * height + target] = pixels[source + 1] - 117; result[2 * width * height + target] = pixels[source] - 123;
   }
-  return result;
+  return { data: result, scale, padX, padY };
+}
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(maximum, Math.max(minimum, value));
 }
 
 function makeAnchors(width: number, height: number) {
@@ -76,17 +97,29 @@ function makeAnchors(width: number, height: number) {
   return result;
 }
 
-function decode(session: ort.InferenceSession, output: ort.InferenceSession.OnnxValueMapType, imageWidth: number, imageHeight: number) {
+function decode(session: ort.InferenceSession, output: ort.InferenceSession.OnnxValueMapType, imageWidth: number, imageHeight: number, transform: Pick<PreprocessResult, 'scale' | 'padX' | 'padY'>) {
   const tensors = Object.values(output).filter((value): value is ort.Tensor => value instanceof ort.Tensor);
   const loc = tensors.find((tensor) => tensor.dims.at(-1) === 4); const land = tensors.find((tensor) => tensor.dims.at(-1) === 10); const conf = tensors.find((tensor) => tensor.dims.at(-1) === 2);
   if (!loc || !land || !conf) throw new Error('Unsupported RetinaFace output layout.');
-  const dimensions = (session.inputMetadata[0] as unknown as { dimensions?: unknown[] } | undefined)?.dimensions; const height = Number(dimensions ? dimensions[dimensions.length - 2] : undefined) || 640; const width = Number(dimensions ? dimensions[dimensions.length - 1] : undefined) || 640; const prior = makeAnchors(width, height);
+  const width = RETINA_FACE_INPUT_WIDTH;
+  const height = RETINA_FACE_INPUT_HEIGHT;
+  const prior = makeAnchors(width, height);
   const boxes = loc.data as Float32Array; const scores = conf.data as Float32Array; const points = land.data as Float32Array; const count = Math.min(prior.length, boxes.length / 4, scores.length / 2); const found: Detection[] = [];
   for (let i = 0; i < count; i++) {
     const score = scores[i * 2 + 1]; if (score < SCORE_THRESHOLD) continue; const [cx, cy, aw, ah] = prior[i];
     const bx = cx + boxes[i * 4] * 0.1 * aw; const by = cy + boxes[i * 4 + 1] * 0.1 * ah; const bw = aw * Math.exp(boxes[i * 4 + 2] * 0.2); const bh = ah * Math.exp(boxes[i * 4 + 3] * 0.2);
-    const box: [number, number, number, number] = [Math.max(0, (bx - bw / 2) * imageWidth), Math.max(0, (by - bh / 2) * imageHeight), Math.min(imageWidth, (bx + bw / 2) * imageWidth), Math.min(imageHeight, (by + bh / 2) * imageHeight)];
-    const landmarks = Array.from({ length: 10 }, (_, point) => ((point % 2 ? cy : cx) + points[i * 10 + point] * 0.1 * (point % 2 ? ah : aw)) * (point % 2 ? imageHeight : imageWidth));
+    const toSourceX = (x: number) => (x * width - transform.padX) / transform.scale;
+    const toSourceY = (y: number) => (y * height - transform.padY) / transform.scale;
+    const box: [number, number, number, number] = [
+      clamp(toSourceX(bx - bw / 2), 0, imageWidth),
+      clamp(toSourceY(by - bh / 2), 0, imageHeight),
+      clamp(toSourceX(bx + bw / 2), 0, imageWidth),
+      clamp(toSourceY(by + bh / 2), 0, imageHeight),
+    ];
+    if (box[2] <= box[0] || box[3] <= box[1]) continue;
+    const landmarks = Array.from({ length: 10 }, (_, point) => point % 2
+      ? clamp(toSourceY(cy + points[i * 10 + point] * 0.1 * ah), 0, imageHeight)
+      : clamp(toSourceX(cx + points[i * 10 + point] * 0.1 * aw), 0, imageWidth));
     found.push({ score, box, landmarks });
   }
   return found;
@@ -95,6 +128,30 @@ function decode(session: ort.InferenceSession, output: ort.InferenceSession.Onnx
 function intersectionOverUnion(a: Detection, b: Detection) { const x = Math.max(0, Math.min(a.box[2], b.box[2]) - Math.max(a.box[0], b.box[0])); const y = Math.max(0, Math.min(a.box[3], b.box[3]) - Math.max(a.box[1], b.box[1])); const intersection = x * y; const union = (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) + (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]) - intersection; return intersection / Math.max(union, 1); }
 function nms(items: Detection[]) { const kept: Detection[] = []; for (const item of [...items].sort((a, b) => b.score - a.score)) if (kept.every((other) => intersectionOverUnion(item, other) < NMS_THRESHOLD)) kept.push(item); return kept; }
 
+function isPlausibleHumanFace(detection: Detection): boolean {
+  const [x1, y1, x2, y2] = detection.box;
+  const width = x2 - x1;
+  const height = y2 - y1;
+  if (width < 80 || height < 80) return false;
+  const aspect = width / Math.max(height, 1);
+  if (aspect < 0.6 || aspect > 1.1) return false;
+
+  const points = detection.landmarks;
+  for (let i = 0; i < 10; i += 2) {
+    if (points[i] < x1 || points[i] > x2 || points[i + 1] < y1 || points[i + 1] > y2) return false;
+  }
+  const [lex, ley, rex, rey, nx, ny, lmx, lmy, rmx, rmy] = points;
+  const eyeY = (ley + rey) / 2;
+  const mouthY = (lmy + rmy) / 2;
+  const eyeDistance = Math.hypot(rex - lex, rey - ley);
+  if (eyeDistance / width < 0.3 || eyeDistance / width > 0.6) return false;
+  if (Math.abs(Math.atan2(rey - ley, rex - lex) * 180 / Math.PI) > 30) return false;
+  if (!(eyeY < ny && ny < mouthY)) return false;
+  if (nx < Math.min(lex, rex) || nx > Math.max(lex, rex)) return false;
+  const verticalRatio = (ny - eyeY) / Math.max(mouthY - ny, 1);
+  return verticalRatio >= 0.5 && verticalRatio <= 3;
+}
+
 export async function validateFaceInBrowser(file: File): Promise<FaceCheckResult> {
   if (!file.type.startsWith('image/')) return { accepted: false, faceCount: 0, message: 'Please upload an image file.' };
   if (file.size > MAX_FILE_SIZE) return { accepted: false, faceCount: 0, message: 'The image must be smaller than 15 MB.' };
@@ -102,17 +159,19 @@ export async function validateFaceInBrowser(file: File): Promise<FaceCheckResult
    const validationStarted = performance.now();
    try {
     const [session, image] = await Promise.all([getSession(), loadImage(file)]);
-    const dimensions = (session.inputMetadata[0] as unknown as { dimensions?: unknown[] } | undefined)?.dimensions;
-    const height = Number(dimensions ? dimensions[dimensions.length - 2] : undefined) || 640;
-    const width = Number(dimensions ? dimensions[dimensions.length - 1] : undefined) || 640;
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error('The image has no usable dimensions.');
+    const height = RETINA_FACE_INPUT_HEIGHT;
+    const width = RETINA_FACE_INPUT_WIDTH;
     const preprocessStarted = performance.now();
-    const input = new ort.Tensor('float32', preprocess(image, width, height), [1, 3, height, width]);
+    // Keep the original upload unchanged; RetinaFace receives only this letterboxed copy.
+    const preprocessed = preprocess(image);
+    const input = new ort.Tensor('float32', preprocessed.data, [1, RETINA_FACE_INPUT_CHANNELS, height, width]);
     const preprocessMs = performance.now() - preprocessStarted;
     const inferenceStarted = performance.now();
     const output = await session.run({ [session.inputNames[0]]: input });
     const inferenceMs = performance.now() - inferenceStarted;
     const decodeStarted = performance.now();
-    const detections = nms(decode(session, output, image.naturalWidth, image.naturalHeight));
+    const detections = nms(decode(session, output, image.naturalWidth, image.naturalHeight, preprocessed)).filter(isPlausibleHumanFace);
     const decodeMs = performance.now() - decodeStarted;
     console.info('[RetinaFace] Validation timings', {
       preprocessMs: Number(preprocessMs.toFixed(1)),
@@ -120,7 +179,8 @@ export async function validateFaceInBrowser(file: File): Promise<FaceCheckResult
       decodeMs: Number(decodeMs.toFixed(1)),
       totalMs: Number((performance.now() - validationStarted).toFixed(1)),
       image: `${image.naturalWidth}x${image.naturalHeight}`,
-      modelInput: `${width}x${height}`,
+      modelInput: `${width}x${height}x${RETINA_FACE_INPUT_CHANNELS}`,
+      letterboxed: true,
     });
     console.groupCollapsed(`[RetinaFace] ${detections.length} face(s) detected`);
     detections.forEach((detection, faceIndex) => {
