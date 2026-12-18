@@ -531,6 +531,44 @@ h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weig
   }
 }
 
+/* Windows laptop/Tauri windows often expose a shorter effective CSS viewport
+   because of display scaling. Keep the first records visible there as well. */
+@media (min-width: 601px) and (max-height: 800px) {
+  .system-log-page .top-nav,
+  .log-page .top-nav { margin-bottom: 2.5rem; }
+
+  .system-log-page .record-list,
+  .log-page .record-list { margin-top: 1rem; }
+
+  .system-log-page .record-row,
+  .log-page .record-row {
+    grid-template-columns: 72px minmax(160px, 1fr) minmax(220px, 1.5fr) minmax(160px, .8fr);
+    column-gap: 16px;
+    min-height: 108px;
+    padding: 8px 12px 28px;
+  }
+
+  .system-log-page .record-thumbnail,
+  .log-page .record-thumbnail {
+    width: 72px;
+    height: 90px;
+  }
+
+  .system-log-page .record-column p,
+  .log-page .record-column p {
+    margin-bottom: 4px;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+
+  .system-log-page .record-date,
+  .log-page .record-date {
+    right: 12px;
+    bottom: 6px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 600px) {
   .system-log-page .record-row,
   .log-page .record-row {
