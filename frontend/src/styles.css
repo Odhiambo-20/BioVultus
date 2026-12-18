@@ -368,6 +368,19 @@ h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weig
 .details-value-blue { color: #3b9cf4; font-weight: 500; }
 @media(max-width:600px){.field-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
 
+/* Keep every desktop navigation item visible without horizontal scrolling. */
+.top-nav {
+  width: 100%;
+  gap: clamp(0.5rem, 2vw, 2.5rem);
+}
+.top-nav .nav-item {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
 /* Final shared back-arrow size across all pages. */
 .back-button,
 .back-button.icon-only,
