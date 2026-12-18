@@ -44,6 +44,26 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (route !== 'system-log') return;
+
+    let cancelled = false;
+    const refreshPersons = () => {
+      apiClient.listPersons()
+        .then((storedPersons) => {
+          if (!cancelled) setPersons(storedPersons);
+        })
+        .catch((error) => console.error('Unable to refresh persons from the server.', error));
+    };
+
+    refreshPersons();
+    const refreshTimer = window.setInterval(refreshPersons, 5000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(refreshTimer);
+    };
+  }, [route]);
+
   const navigate = (nextRoute: Route) => {
     setSelectedPerson(null);
     if (nextRoute === 'home') {
