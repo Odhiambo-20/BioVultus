@@ -21,31 +21,23 @@ export function EnrollmentPage({ initialFile, pendingId, onBack, onComplete }: P
   const [error, setError] = useState('');
   const [form, setForm] = useState({ firstName: '', lastName: '', middleName: '', age: '', gender: '', address: '', idNumber: '', statusText: '', otherOne: '', otherTwo: '' });
   const processedFileRef = useRef<File | null>(null);
-  const previewUrlRef = useRef('');
-
-  const replacePreview = (nextFile: File | null) => {
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    previewUrlRef.current = nextFile ? URL.createObjectURL(nextFile) : '';
-    setPreview(previewUrlRef.current);
+  const replacePreview = async (nextFile: File | null) => {
+    setPreview(nextFile ? await fileToDataUrl(nextFile) : '');
   };
 
   useEffect(() => {
     if (initialFile && processedFileRef.current !== initialFile) {
       processedFileRef.current = initialFile;
       setFile(initialFile);
-      replacePreview(initialFile);
+      void replacePreview(initialFile);
     }
-    return () => {
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = '';
-    };
   }, [initialFile]);
 
   const processFile = async (chosen: File) => {
-    setError(''); setFile(chosen); replacePreview(chosen); setChecking(true);
+    setError(''); setFile(chosen); await replacePreview(chosen); setChecking(true);
     const result = await validateFaceInBrowser(chosen);
     setChecking(false);
-    if (!result.accepted) { setFile(null); replacePreview(null); setError(result.message ?? 'Something went wrong. Please upload another file.'); }
+    if (!result.accepted) { setFile(null); await replacePreview(null); setError(result.message ?? 'Something went wrong. Please upload another file.'); }
   };
 
   const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
